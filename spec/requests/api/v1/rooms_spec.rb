@@ -5,24 +5,34 @@ RSpec.describe 'Api::V1::Rooms', type: :request do
     create_list(:room, 2)
     get '/api/v1/rooms'
     expect(response).to have_http_status(:ok)
-    expect(JSON.parse(response.body).size).to eq(2)
+    response_body = JSON.parse(response.body)
+    expect(response_body['success']).to be true
+    expect(response_body['data'].size).to eq(2)
   end
 
   it 'creates room' do
     post '/api/v1/rooms', params: { room: { name: 'test' } }
     expect(response).to have_http_status(:created)
-    expect(JSON.parse(response.body)['name']).to eq('test')
+    response_body = JSON.parse(response.body)
+    expect(response_body['success']).to be true
+    expect(response_body['data']['name']).to eq('test')
   end
 
   it 'shows room' do
     room = create(:room)
     get "/api/v1/rooms/#{room.id}"
     expect(response).to have_http_status(:ok)
+    response_body = JSON.parse(response.body)
+    expect(response_body['success']).to be true
+    expect(response_body['data']['name']).to eq(room.name)
   end
 
   it 'deletes room' do
     room = create(:room)
     delete "/api/v1/rooms/#{room.id}"
-    expect(response).to have_http_status(:no_content)
+    expect(response).to have_http_status(:ok)
+    response_body = JSON.parse(response.body)
+    expect(response_body['success']).to be true
+    expect(response_body['message']).to eq('Room deleted successfully')
   end
 end

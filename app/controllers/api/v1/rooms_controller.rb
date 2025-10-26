@@ -2,31 +2,37 @@ module Api
   module V1
     class RoomsController < ApplicationController
       before_action :load_room, only: %i[show destroy]
+      rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
 
       def index
-        render json: RoomService.list.as_json(only: %i[id name created_at])
+        rooms = RoomService.list
+        render json: ApiResponseDto.success("Rooms retrieved successfully", rooms.as_json(only: %i[id name created_at]))
       end
 
       def show
-        render json: @room.as_json(only: %i[id name created_at])
+        render json: ApiResponseDto.success("Room retrieved successfully", @room.as_json(only: %i[id name created_at]))
       end
 
       def create
         room = RoomService.create!(name: room_params[:name])
-        render json: room.as_json(only: %i[id name created_at]), status: :created
+        render json: ApiResponseDto.success("Room created successfully", room.as_json(only: %i[id name created_at])), status: :created
       rescue ActiveRecord::RecordInvalid => e
-        render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+        render json: ApiResponseDto.error("Failed to create room", { errors: e.record.errors.full_messages }), status: :unprocessable_entity
       end
 
       def destroy
         RoomService.delete_room(@room.id)
-        head :no_content
+        render json: ApiResponseDto.success("Room deleted successfully", nil), status: :ok
       end
 
       private
 
       def load_room
         @room = RoomService.find_room(params[:id])
+      end
+
+      def record_not_found
+        render json: ApiResponseDto.error("Record not found", nil), status: :not_found
       end
 
       def room_params
