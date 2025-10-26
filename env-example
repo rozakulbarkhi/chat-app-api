@@ -5,3 +5,6 @@ DB_PASSWORD=tobemodified
 DB_HOST=tobemodified
 DB_DEV_NAME=tobemodified
 DB_TEST_NAME=tobemodified
+
+REDIS_URL=tobemodified
+REDIS_TEST_URL=tobemodified
