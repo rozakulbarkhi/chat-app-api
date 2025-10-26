@@ -17,7 +17,9 @@ module Api
         room = RoomService.create!(name: room_params[:name])
         render json: ApiResponseDto.success("Room created successfully", room.as_json(only: %i[id name created_at])), status: :created
       rescue ActiveRecord::RecordInvalid => e
-        render json: ApiResponseDto.error("Failed to create room", { errors: e.record.errors.full_messages }), status: :unprocessable_entity
+        render json: ApiResponseDto.error("Failed to create room", { errors: e.record.errors.full_messages }), status: :unprocessable_content
+      rescue ArgumentError => e
+        render json: ApiResponseDto.error("Invalid input parameters", { errors: [e.message] }), status: :unprocessable_content
       end
 
       def destroy

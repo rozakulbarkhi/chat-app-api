@@ -18,6 +18,14 @@ RSpec.describe 'Api::V1::Rooms', type: :request do
     expect(response_body['data']['name']).to eq('test')
   end
 
+  it 'returns error when creating room with array name' do
+    post '/api/v1/rooms', params: { room: { name: [] } }, as: :json
+    expect(response).to have_http_status(:unprocessable_content)
+    response_body = JSON.parse(response.body)
+    expect(response_body['success']).to be false
+    expect(response_body['data']['errors']).to include('Name must be a string')
+  end
+
   it 'shows room' do
     room = create(:room)
     get "/api/v1/rooms/#{room.id}"

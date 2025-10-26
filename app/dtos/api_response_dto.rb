@@ -7,7 +7,7 @@ class ApiResponseDto
     }
   end
 
-  def self.error(message = "Error", data = nil, status: :unprocessable_entity)
+  def self.error(message = "Error", data = nil, status: :unprocessable_content)
     {
       success: false,
       message: message,
