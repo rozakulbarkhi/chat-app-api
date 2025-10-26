@@ -17,7 +17,7 @@ class CreateRoomRequestDto < BaseRequestDto
     @name = name_param.strip
     errors << "Name is required" if @name.empty?
     errors << "Name must be at least 1 character" if @name.length < 1
-    errors << "Name must not exceed 255 characters" if @name.length > 255
+    errors << "Name must not exceed 50 characters" if @name.length > 50
 
     raise ArgumentError, errors.join(', ') unless errors.empty?
   end
