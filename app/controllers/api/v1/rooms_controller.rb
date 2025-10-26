@@ -1,7 +1,8 @@
 module Api
   module V1
-    class RoomsController < ApplicationController
-      before_action :load_room, only: %i[show destroy]
+    class RoomsController < ApiController
+      before_action :load_room_by_service, only: [:show]
+      before_action :load_room_by_id, only: [:destroy]
       rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
 
       def index
@@ -29,7 +30,7 @@ module Api
 
       private
 
-      def load_room
+      def load_room_by_service
         @room = RoomService.find_room(params[:id])
       end
 
